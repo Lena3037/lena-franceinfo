@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Léna de FranceInfo — Projet éditorial natif</title>
+  <meta name="description" content="Un format éditorial natif pour les réseaux sociaux de FranceInfo. Raconter l'actualité chaude à travers ceux qui la vivent.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    /* ============================================
+       TOKENS — couleurs franceinfo
+    ============================================ */
+    :root {
+      --black:      #070707;
+      --black-2:    #101010;
+      --black-3:    #1A1A1A;
+      --black-4:    #242424;
+      --yellow:     #FFD100;
+      --yellow-lo:  rgba(255,209,0,0.10);
+      --yellow-mid: rgba(255,209,0,0.22);
+      --white:      #F2F2F2;
+      --white-60:   rgba(242,242,242,0.60);
+      --white-30:   rgba(242,242,242,0.30);
+      --grey:       #666;
+      --border:     rgba(255,255,255,0.07);
+      --fd: 'Space Grotesk', sans-serif;
+      --fb: 'DM Sans', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--fb);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ============================================
+       TYPOGRAPHY
+    ============================================ */
+    .t-hero {
+      font-family: var(--fd);
+      font-size: clamp(3.2rem, 9vw, 8.5rem);
+      font-weight: 700;
+      line-height: 0.93;
+      letter-spacing: -0.025em;
+    }
+    .t-section {
+      font-family: var(--fd);
+      font-size: clamp(2rem, 4.5vw, 3.8rem);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--fd);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 1.5rem;
+    }
+    .eyebrow::before {
+      content: '';
+      display: block;
+      width: 28px;
+      height: 1px;
+      background: var(--yellow);
+      flex-shrink: 0;
+    }
+    .body-text {
+      font-size: 1rem;
+      line-height: 1.78;
+      color: var(--white-60);
+    }
+
+    /* ============================================
+       LAYOUT
+    ============================================ */
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 2rem; }
+    section { padding: 7rem 0; position: relative; }
+    .divider { height: 1px; background: var(--border); }
+
+    /* ============================================
+       SCROLL REVEAL
+    ============================================ */
+    .rv {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .rv.in { opacity: 1; transform: translateY(0); }
+    .rv.d1 { transition-delay: 0.10s; }
+    .rv.d2 { transition-delay: 0.20s; }
+    .rv.d3 { transition-delay: 0.30s; }
+    .rv.d4 { transition-delay: 0.40s; }
+    .rv.d5 { transition-delay: 0.50s; }
+
+    /* ============================================
+       NAV
+    ============================================ */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 2rem;
+      background: linear-gradient(to bottom, rgba(7,7,7,0.92) 0%, transparent 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      color: var(--white);
+      font-family: var(--fd);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .nav-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--yellow);
+      flex-shrink: 0;
+      animation: blink 2.4s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:0.5; transform:scale(0.75); }
+    }
+    .nav-tag {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--grey);
+    }
+
+    /* ============================================
+       HERO
+    ============================================ */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-top: 6rem;
+      padding-bottom: 6rem;
+      overflow: hidden;
+      background: var(--black);
+    }
+    .hero-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 50% at 75% 20%, rgba(255,209,0,0.055) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 60% at 10% 90%, rgba(255,209,0,0.025) 0%, transparent 50%);
+    }
+    /* The orbiting dot — the signature element */
+    .orbit {
+      position: absolute;
+      width: 620px; height: 620px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255,209,0,0.09);
+      top: -80px; right: -130px;
+      animation: orbit-spin 50s linear infinite;
+    }
+    .orbit::after {
+      content: '';
+      position: absolute;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 30px 6px rgba(255,209,0,0.35);
+      top: 50%;
+      left: 100%;
+      transform: translate(-50%, -50%);
+    }
+    @keyframes orbit-spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    .orbit-2 {
+      position: absolute;
+      width: 340px; height: 340px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.03);
+      top: 60px; right: 100px;
+      animation: orbit-spin 30s linear infinite reverse;
+    }
+
+    .hero-inner { position: relative; z-index: 2; }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--fd);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 2rem;
+    }
+    .hero-kicker .line { width: 36px; height: 1px; background: var(--yellow); }
+
+    .hero-title { margin-bottom: 2rem; }
+    .hero-title .accent { color: var(--yellow); }
+    .hero-title .colon {
+      color: var(--yellow);
+      font-size: 0.6em;
+      vertical-align: super;
+      letter-spacing: 0;
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--white-60);
+      max-width: 520px;
+      line-height: 1.75;
+      margin-bottom: 3.5rem;
+    }
+
+    .hero-facts {
+      display: flex;
+      gap: 3rem;
+      flex-wrap: wrap;
+    }
+    .fact {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .fact-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--grey);
+    }
+    .fact-value {
+      font-family: var(--fd);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--grey);
+      animation: scroll-bob 2.6s ease-in-out infinite;
+    }
+    .scroll-indicator::after {
+      content: '';
+      display: block;
+      width: 1px; height: 36px;
+      background: linear-gradient(to bottom, rgba(102,102,102,0.8), transparent);
+    }
+    @keyframes scroll-bob {
+      0%,100% { transform: translateX(-50%) translateY(0); }
+      50%      { transform: translateX(-50%) translateY(7px); }
+    }
+
+    /* ============================================
+       WHY — POURQUOI CE FORMAT
+    ============================================ */
+    #why { background: var(--black-2); }
+
+    .why-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      margin-top: 4rem;
+    }
+    .why-col-title {
+      font-family: var(--fd);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--grey);
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2rem;
+    }
+    .why-item {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+    }
+    .why-item-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--yellow);
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+    .why-item-text {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--white-60);
+    }
+    .why-item-text strong {
+      display: block;
+      font-family: var(--fd);
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 0.2rem;
+    }
+    .why-new-tag {
+      display: inline-block;
+      background: var(--yellow);
+      color: var(--black);
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      margin-bottom: 1rem;
+    }
+    .why-col.new { border: 1px solid rgba(255,209,0,0.25); background: var(--yellow-lo); padding: 2rem; }
+
+    /* ============================================
+       FORMULA — MÉCANIQUE ÉDITORIALE
+    ============================================ */
+    #formula { background: var(--black); }
+
+    .formula-equation {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      margin-top: 4rem;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .feq-step {
+      flex: 1;
+      padding: 2.5rem 1.75rem;
+      border-right: 1px solid var(--border);
+      position: relative;
+      transition: background 0.3s;
+    }
+    .feq-step:last-child { border-right: none; }
+    .feq-step:hover { background: var(--yellow-lo); }
+    .feq-num {
+      font-family: var(--fd);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--yellow);
+      margin-bottom: 1.25rem;
+    }
+    .feq-icon { font-size: 1.6rem; margin-bottom: 1rem; }
+    .feq-title {
+      font-family: var(--fd);
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .feq-desc {
+      font-size: 0.83rem;
+      color: var(--white-60);
+      line-height: 1.6;
+    }
+    .formula-plus {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 0.5rem;
+      color: var(--yellow);
+      font-size: 1.2rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border);
+    }
+
+    /* ============================================
+       JOURNALIST — LE RÔLE
+    ============================================ */
+    #journalist {
+      background: var(--black-2);
+      overflow: hidden;
+    }
+    .journalist-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 5rem;
+      align-items: center;
+      margin-top: 4rem;
+    }
+    .verb-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .verb {
+      font-family: var(--fd);
+      font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+      font-weight: 700;
+      color: var(--black-4);
+      transition: color 0.4s;
+      line-height: 1.2;
+      cursor: default;
+    }
+    .verb:hover, .verb.lit { color: var(--white); }
+    .verb.yellow-lit { color: var(--yellow); }
+    .journalist-text {
+      border-left: 2px solid var(--yellow);
+      padding-left: 2.5rem;
+    }
+    .journalist-quote {
+      font-family: var(--fd);
+      font-size: clamp(1.1rem, 2.5vw, 1.65rem);
+      font-weight: 500;
+      line-height: 1.55;
+      margin-bottom: 2rem;
+    }
+    .journalist-sub { font-size: 0.92rem; color: var(--white-60); line-height: 1.75; }
+
+    /* ============================================
+       EPISODE STRUCTURE
+    ============================================ */
+    #structure { background: var(--black); }
+
+    .struct-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .duration-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--yellow-lo);
+      border: 1px solid rgba(255,209,0,0.2);
+      padding: 0.4rem 1rem;
+      font-family: var(--fd);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--yellow);
+    }
+    .struct-rows { display: flex; flex-direction: column; }
+    .srow {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 2rem;
+      border-top: 1px solid var(--border);
+      padding: 1.6rem 0;
+      align-items: start;
+      transition: background 0.25s;
+    }
+    .srow:hover { background: rgba(255,255,255,0.02); }
+    .srow-num {
+      font-family: var(--fd);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--yellow);
+      padding-top: 4px;
+    }
+    .srow-title {
+      font-family: var(--fd);
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+    .srow-desc { font-size: 0.85rem; color: var(--white-60); line-height: 1.6; }
+    .srow-tag {
+      display: inline-block;
+      background: var(--yellow-lo);
+      border: 1px solid rgba(255,209,0,0.18);
+      color: var(--yellow);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.18rem 0.55rem;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ============================================
+       SUBJECTS
+    ============================================ */
+    #subjects { background: var(--black-2); }
+
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.25rem;
+      margin-top: 3rem;
+    }
+    .scard {
+      background: var(--black-3);
+      border: 1px solid var(--border);
+      padding: 1.75rem;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .scard:hover {
+      border-color: rgba(255,209,0,0.28);
+      transform: translateY(-3px);
+    }
+    .scard-tag {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 0.75rem;
+    }
+    .scard-title {
+      font-family: var(--fd);
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 0.85rem;
+    }
+    .scard-q {
+      font-size: 0.85rem;
+      color: var(--white-60);
+      font-style: italic;
+      border-left: 2px solid var(--yellow);
+      padding-left: 0.75rem;
+      line-height: 1.55;
+      margin-bottom: 1rem;
+    }
+    .scard-angle {
+      font-size: 0.82rem;
+      color: var(--grey);
+      line-height: 1.6;
+    }
+
+    /* ============================================
+       PILOT / OBJECTIVES
+    ============================================ */
+    #pilot { background: var(--black); }
+
+    .pilot-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 5rem;
+      margin-top: 4rem;
+      align-items: start;
+    }
+    .timeline { display: flex; flex-direction: column; }
+    .tl-item {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 1.5rem;
+      padding-bottom: 2.5rem;
+      position: relative;
+    }
+    .tl-left { display: flex; flex-direction: column; align-items: center; }
+    .tl-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--black-3);
+      border: 2px solid var(--yellow);
+      flex-shrink: 0;
+    }
+    .tl-line {
+      width: 1px;
+      flex: 1;
+      background: var(--border);
+      margin-top: 6px;
+    }
+    .tl-item:last-child .tl-line { display: none; }
+    .tl-period {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 0.35rem;
+    }
+    .tl-name {
+      font-family: var(--fd);
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+    .tl-stats {
+      font-size: 0.83rem;
+      color: var(--white-60);
+      line-height: 1.6;
+    }
+
+    .obj-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .obj-card {
+      background: var(--black-2);
+      border: 1px solid var(--border);
+      padding: 1.5rem 1.25rem;
+    }
+    .obj-period {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--grey);
+      margin-bottom: 0.5rem;
+    }
+    .obj-views {
+      font-family: var(--fd);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--yellow);
+      line-height: 1;
+      margin-bottom: 0.3rem;
+    }
+    .obj-inter {
+      font-size: 0.78rem;
+      color: var(--white-60);
+    }
+
+    /* ============================================
+       COMPETITIVE
+    ============================================ */
+    #competitive { background: var(--black-2); }
+
+    .comp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .comp-card {
+      padding: 2rem;
+      border: 1px solid var(--border);
+    }
+    .comp-card.ours {
+      border-color: rgba(255,209,0,0.3);
+      background: var(--yellow-lo);
+    }
+    .comp-label {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-bottom: 1.75rem;
+    }
+    .comp-card.ours .comp-label { color: var(--yellow); }
+    .comp-card.theirs .comp-label { color: var(--grey); }
+    .comp-point {
+      display: flex;
+      gap: 0.7rem;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+      font-size: 0.88rem;
+      color: var(--white-60);
+      line-height: 1.55;
+    }
+    .comp-point .ico { flex-shrink: 0; color: var(--yellow); font-size: 0.8rem; margin-top: 2px; }
+    .comp-card.theirs .comp-point .ico { color: var(--grey); }
+
+    .robin-stat {
+      background: var(--black-3);
+      border: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+      margin-top: 2rem;
+    }
+    .robin-stat-inner {
+      display: flex;
+      gap: 4rem;
+      flex-wrap: wrap;
+    }
+    .rstat {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .rstat-val {
+      font-family: var(--fd);
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--yellow);
+      line-height: 1;
+    }
+    .rstat-label { font-size: 0.78rem; color: var(--white-60); }
+
+    /* ============================================
+       MEANS
+    ============================================ */
+    #means { background: var(--black); }
+    .means-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      margin-top: 3rem;
+    }
+    .means-group-label {
+      font-family: var(--fd);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--grey);
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+    .means-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 1.2rem;
+      background: var(--black-2);
+      border-left: 3px solid var(--yellow);
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+    }
+    .means-item.extra { border-left-color: var(--white-30); }
+    .means-ico { font-size: 1rem; flex-shrink: 0; }
+
+    /* ============================================
+       QR + FOOTER
+    ============================================ */
+    #footer-section {
+      background: var(--black-2);
+      padding: 6rem 0 4rem;
+    }
+    .footer-inner {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+    .footer-text h2 {
+      font-family: var(--fd);
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 700;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+    .footer-text h2 span { color: var(--yellow); }
+    .footer-text p { font-size: 0.92rem; color: var(--white-60); line-height: 1.7; }
+    .footer-divider-v {
+      width: 1px;
+      height: 200px;
+      background: var(--border);
+    }
+    .footer-qr { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+    #qr-box {
+      padding: 12px;
+      background: white;
+      display: inline-block;
+    }
+    .qr-url {
+      font-family: var(--fd);
+      font-size: 0.65rem;
+      color: var(--grey);
+      letter-spacing: 0.05em;
+      text-align: center;
+      max-width: 200px;
+      word-break: break-all;
+    }
+    .qr-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      text-align: center;
+    }
+
+    .footer-bar {
+      margin-top: 5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--fd);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .footer-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--yellow);
+    }
+    .footer-copy {
+      font-size: 0.72rem;
+      color: var(--grey);
+    }
+
+    /* ============================================
+       RESPONSIVE
+    ============================================ */
+    @media (max-width: 820px) {
+      section { padding: 5rem 0; }
+      .orbit { display: none; }
+      .why-split { grid-template-columns: 1fr; }
+      .formula-equation { flex-direction: column; }
+      .formula-plus { display: none; }
+      .feq-step { border-right: none; border-bottom: 1px solid var(--border); }
+      .journalist-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .verb-stack { flex-direction: row; flex-wrap: wrap; gap: 0.5rem; }
+      .verb { font-size: 1.2rem; }
+      .pilot-grid { grid-template-columns: 1fr; }
+      .comp-grid { grid-template-columns: 1fr; }
+      .means-grid { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr; }
+      .footer-divider-v { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================
+       NAV
+  ============================================ -->
+  <nav>
+    <a href="#hero" class="nav-brand">
+      <span class="nav-dot"></span>
+      <span>franceinfo<span style="color:var(--yellow)">:</span></span>
+    </a>
+    <span class="nav-tag">Projet éditorial natif — 2026</span>
+  </nav>
+
+  <!-- ============================================
+       HERO
+  ============================================ -->
+  <section id="hero">
+    <div class="hero-glow"></div>
+    <div class="orbit"></div>
+    <div class="orbit-2"></div>
+
+    <div class="container hero-inner">
+      <div class="hero-kicker">
+        <span class="line"></span>
+        Format natif réseaux sociaux
+      </div>
+
+      <div class="hero-title t-hero">
+        Léna<br>de France<span class="accent">info</span><span class="colon">:</span>
+      </div>
+
+      <p class="hero-sub">
+        Un format éditorial incarné pour raconter l'actualité chaude à travers celles et ceux qui la vivent — conçu nativement pour les plateformes sociales, ancré dans les valeurs du service public.
+      </p>
+
+      <div class="hero-facts">
+        <div class="fact">
+          <span class="fact-label">Plateforme principale</span>
+          <span class="fact-value">TikTok</span>
+        </div>
+        <div class="fact">
+          <span class="fact-label">Durée par épisode</span>
+          <span class="fact-value">2 à 3 min</span>
+        </div>
+        <div class="fact">
+          <span class="fact-label">Phase pilote</span>
+          <span class="fact-value">10 épisodes · 3 mois</span>
+        </div>
+        <div class="fact">
+          <span class="fact-label">Stratégie</span>
+          <span class="fact-value">Streaming first 2026</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-indicator">Défiler</div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ============================================
+       WHY — POURQUOI CE FORMAT
+  ============================================ -->
+  <section id="why">
+    <div class="container">
+      <div class="eyebrow rv">Pourquoi ce format ?</div>
+      <h2 class="t-section rv d1">Ce que les plateformes<br>réclament, ce qui manquait.</h2>
+
+      <div class="why-split">
+        <!-- Ce qui existe déjà -->
+        <div class="why-col rv d2">
+          <div class="why-col-title">Offre actuelle sur les réseaux de FranceInfo</div>
+          <div class="why-item">
+            <div class="why-item-dot" style="background:var(--grey)"></div>
+            <div class="why-item-text">Extraits d'antenne</div>
+          </div>
+          <div class="why-item">
+            <div class="why-item-dot" style="background:var(--grey)"></div>
+            <div class="why-item-text">Interviews</div>
+          </div>
+          <div class="why-item">
+            <div class="why-item-dot" style="background:var(--grey)"></div>
+            <div class="why-item-text">Formats explicatifs &amp; décryptages</div>
+          </div>
+          <div class="why-item">
+            <div class="why-item-dot" style="background:var(--grey)"></div>
+            <div class="why-item-text">Contenus pédagogiques</div>
+          </div>
+          <p style="font-size:0.85rem;color:var(--grey);margin-top:1rem;line-height:1.6;">
+            Ces formats répondent à une partie des usages — mais laissent peu de place au <em>reportage incarné de terrain</em> pensé nativement pour les plateformes.
+          </p>
+        </div>
+
+        <!-- Ce qu'apporte le nouveau format -->
+        <div class="why-col new rv d3">
+          <div class="why-new-tag">Nouveau</div>
+          <div class="why-col-title" style="color:var(--yellow)">Ce que "Léna de FranceInfo" apporte</div>
+          <div class="why-item">
+            <div class="why-item-dot"></div>
+            <div class="why-item-text">
+              <strong>Incarnation</strong>
+              Un journaliste fil conducteur qui crée un rendez-vous identifiable
+            </div>
+          </div>
+          <div class="why-item">
+            <div class="why-item-dot"></div>
+            <div class="why-item-text">
+              <strong>Terrain &amp; immersion</strong>
+              Partir à la rencontre de ceux qui vivent l'actualité
+            </div>
+          </div>
+          <div class="why-item">
+            <div class="why-item-dot"></div>
+            <div class="why-item-text">
+              <strong>Récit &amp; identification</strong>
+              Des trajectoires individuelles qui révèlent des enjeux collectifs
+            </div>
+          </div>
+          <div class="why-item">
+            <div class="why-item-dot"></div>
+            <div class="why-item-text">
+              <strong>Natif plateformes</strong>
+              Conçu pour le format vertical, le ton direct, le tournage mobile
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <blockquote style="margin-top:4rem;padding:2rem 2.5rem;border-left:3px solid var(--yellow);background:var(--yellow-lo);" class="rv d4">
+        <p style="font-family:var(--fd);font-size:clamp(1rem,2.5vw,1.35rem);font-weight:500;line-height:1.6;">
+          « Alors que l'écran tourne à 90°, cette verticalité crée l'horizontalité de l'information : le journaliste ne délivre pas une information aux citoyens, c'est un citoyen qui partage avec un citoyen. »
+        </p>
+      </blockquote>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ============================================
+       FORMULA — MÉCANIQUE ÉDITORIALE
+  ============================================ -->
+  <section id="formula">
+    <div class="container">
+      <div class="eyebrow rv">La mécanique éditoriale</div>
+      <h2 class="t-section rv d1">Une actualité.<br>Une personne. Une question.</h2>
+      <p class="body-text rv d2" style="max-width:560px;margin-top:1.25rem;">
+        Chaque épisode repose sur une structure simple et reproductible qui rend l'actualité plus concrète, plus accessible et plus incarnée.
+      </p>
+
+      <div class="formula-equation rv d3">
+        <div class="feq-step">
+          <div class="feq-num">01</div>
+          <div class="feq-icon">📰</div>
+          <div class="feq-title">Une actualité chaude</div>
+          <div class="feq-desc">Un fait d'actualité en cours, un débat de société, un événement qui mobilise l'attention.</div>
+        </div>
+        <div class="formula-plus">+</div>
+        <div class="feq-step">
+          <div class="feq-num">02</div>
+          <div class="feq-icon">👤</div>
+          <div class="feq-title">Une personne qui la vit</div>
+          <div class="feq-desc">Un acteur, un témoin, quelqu'un qui la subit ou qui agit dessus. Pas un expert en studio — une réalité de terrain.</div>
+        </div>
+        <div class="formula-plus">+</div>
+        <div class="feq-step">
+          <div class="feq-num">03</div>
+          <div class="feq-icon">🎥</div>
+          <div class="feq-title">Une immersion</div>
+          <div class="feq-desc">On ne raconte pas depuis l'extérieur. On plonge dans le quotidien, on observe, on accompagne.</div>
+        </div>
+        <div class="formula-plus">+</div>
+        <div class="feq-step">
+          <div class="feq-num">04</div>
+          <div class="feq-icon">🔭</div>
+          <div class="feq-title">Une question de société</div>
+          <div class="feq-desc">Le cas individuel dépasse la trajectoire personnelle pour révéler un enjeu collectif plus large.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ============================================
+       JOURNALIST
+  ============================================ -->
+  <section id="journalist">
+    <div class="container">
+      <div class="eyebrow rv">Le rôle du journaliste</div>
+      <div class="journalist-grid">
+        <div class="verb-stack rv d1">
+          <div class="verb">Il observe.</div>
+          <div class="verb">Il questionne.</div>
+          <div class="verb">Il contextualise.</div>
+          <div class="verb">Il met en perspective.</div>
+          <div class="verb yellow-lit">Il documente.</div>
+        </div>
+        <div class="journalist-text rv d2">
+          <h2 class="journalist-quote t-section" style="font-size:clamp(1.3rem,3vw,2rem)">
+            Le journaliste devient le fil conducteur du récit. Sa mission n'est pas de commenter l'actualité, mais de la documenter.
+          </h2>
+          <p class="journalist-sub">
+            Il ne milite pas pour une opinion. Il rapporte des faits, des expériences et des réalités de terrain. Le format associe les codes des plateformes aux exigences journalistiques du service public : représenter tous les territoires, rendre visibles des réalités peu connues, faire émerger les enjeux collectifs derrière les trajectoires individuelles.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ============================================
+       STRUCTURE D'UN ÉPISODE
+  ============================================ -->
+  <section id="structure">
+    <div class="container">
+      <div class="eyebrow rv">Structure type</div>
+      <div class="struct-header">
+        <h2 class="t-section rv d1">Un épisode,<br>7 temps.</h2>
+        <div class="duration-badge rv d2">
+          ⏱&nbsp; 2 à 3 minutes par épisode
+        </div>
+      </div>
+
+      <div class="struct-rows rv d2">
+        <div class="srow">
+          <div class="srow-num">01</div>
+          <div>
+            <div class="srow-tag">5 – 8 sec</div>
+            <div class="srow-title">Catching Frame</div>
+            <div class="srow-desc">Accroche percutante. Un extrait fort ou un sonore tiré du cœur du reportage — qu'on retrouvera plus tard dans la vidéo. L'audience ne décroche pas avant d'avoir compris pourquoi elle est là.</div>
+          </div>
+        </div>
+        <div class="srow">
+          <div class="srow-num">02</div>
+          <div>
+            <div class="srow-title">Introduction</div>
+            <div class="srow-desc">Présentation de l'actualité, du personnage principal et de la question centrale qui structure le récit.</div>
+          </div>
+        </div>
+        <div class="srow">
+          <div class="srow-num">03</div>
+          <div>
+            <div class="srow-title">Immersion</div>
+            <div class="srow-desc">Découverte du terrain. Observation du quotidien. Premières explications contextuelles, sans commentaire en surplomb.</div>
+          </div>
+        </div>
+        <div class="srow">
+          <div class="srow-num">04</div>
+          <div>
+            <div class="srow-title">Premier personnage</div>
+            <div class="srow-desc">Le personnage principal raconte son expérience ou son travail dans ses propres mots. La parole est lui donnée sans filtre.</div>
+          </div>
+        </div>
+        <div class="srow">
+          <div class="srow-num">05</div>
+          <div>
+            <div class="srow-title">Mise en perspective</div>
+            <div class="srow-desc">Contexte, données, explications, nuances. On sort du cas individuel pour donner une profondeur au sujet.</div>
+          </div>
+        </div>
+        <div class="srow">
+          <div class="srow-num">06</div>
+          <div>
+            <div class="srow-title">Deuxième voix</div>
+            <div class="srow-desc">Contradiction, complément, point de vue opposé, expertise. L'information est mise à l'épreuve d'une autre réalité.</div>
+          </div>
+        </div>
+        <div class="srow">
+          <div class="srow-num">07</div>
+          <div>
+            <div class="srow-title">Conclusion</div>
+            <div class="srow-desc">Ouverture sur une question plus large. On ne ferme pas le débat — on invite à y penser.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ============================================
+       EXEMPLES DE SUJETS
+  ============================================ -->
+  <section id="subjects">
+    <div class="container">
+      <div class="eyebrow rv">Exemples de sujets</div>
+      <h2 class="t-section rv d1">L'actualité chaude,<br>racontée autrement.</h2>
+
+      <div class="subjects-grid">
+        <div class="scard rv d1">
+          <div class="scard-tag">IA &amp; Travail</div>
+          <div class="scard-title">L'IA dans l'industrie du mannequinat</div>
+          <div class="scard-q">Que devient un métier quand l'IA peut créer ses travailleurs ?</div>
+          <div class="scard-angle">Rencontre avec un créateur de mannequins générés par IA — et avec Charlotte Maury, qui milite pour la protection des mannequins face à cette révolution.</div>
+        </div>
+
+        <div class="scard rv d2">
+          <div class="scard-tag">Climat</div>
+          <div class="scard-title">Canicule exceptionnelle de mai</div>
+          <div class="scard-q">Comment prépare-t-on les forêts françaises à un climat qui change ?</div>
+          <div class="scard-angle">Immersion avec un professionnel chargé d'accompagner les propriétaires forestiers privés dans la prévention des incendies, y compris en Île-de-France.</div>
+        </div>
+
+        <div class="scard rv d3">
+          <div class="scard-tag">Justice des mineurs</div>
+          <div class="scard-title">Affaire Bétharram — Protéger les enfants</div>
+          <div class="scard-q">Qui protège concrètement les enfants lorsqu'une alerte est lancée ?</div>
+          <div class="scard-angle">Une journée au sein d'une CRIP, ces cellules départementales chargées d'évaluer les signalements de mineurs en danger.</div>
+        </div>
+
+        <div class="scard rv d4">
+          <div class="scard-tag">Sport &amp; Société</div>
+          <div class="scard-title">Tour de France &amp; Paul Seixas</div>
+          <div class="scard-q">Pourquoi le Tour de France passionne-t-il encore les Français ?</div>
+          <div class="scard-angle">À travers le regard d'un fan de longue date, comprendre pourquoi le Tour reste l'un des derniers événements capables de réunir plusieurs générations.</div>
+        </div>
+
+        <div class="scard rv d5">
+          <div class="scard-tag">Démocratie</div>
+          <div class="scard-title">Procès Le Pen — Apprendre la démocratie</div>
+          <div class="scard-q">Comment apprend-on la démocratie aujourd'hui ?</div>
+          <div class="scard-angle">Plusieurs jeunes qui voteront pour la première fois en 2027 face aux questions d'inéligibilité, de justice et d'élections : que comprennent-ils des règles de la démocratie française ?</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ============================================
+       PILOT & OBJECTIVES
+  ============================================ -->
+  <section id="pilot">
+    <div class="container">
+      <div class="eyebrow rv">Phase pilote &amp; objectifs</div>
+      <h2 class="t-section rv d1">Tester avant<br>de déployer.</h2>
+
+      <div class="pilot-grid">
+        <!-- Timeline -->
+        <div class="rv d2">
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-left">
+                <div class="tl-dot"></div>
+                <div class="tl-line"></div>
+              </div>
+              <div>
+                <div class="tl-period">Phase pilote — 3 mois</div>
+                <div class="tl-name">10 épisodes · TikTok</div>
+                <div class="tl-stats">Validation préalable de chaque angle, accompagnement rédactionnel, validation du montage avant publication. Cross-post possible sur les comptes France Télévisions.</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-left">
+                <div class="tl-dot"></div>
+                <div class="tl-line"></div>
+              </div>
+              <div>
+                <div class="tl-period">Évaluation à 3 mois</div>
+                <div class="tl-name">Décision de déploiement pérenne</div>
+                <div class="tl-stats">Analyse des performances éditoriales, des audiences et de l'adéquation avec les objectifs de FranceInfo.</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-left">
+                <div class="tl-dot"></div>
+                <div class="tl-line"></div>
+              </div>
+              <div>
+                <div class="tl-period">6 mois</div>
+                <div class="tl-name">Rendez-vous identifiable établi</div>
+                <div class="tl-stats">L'audience reconnaît le format, la fidélisation s'installe, le rythme éditorial est tenu.</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-left">
+                <div class="tl-dot"></div>
+                <div class="tl-line"></div>
+              </div>
+              <div>
+                <div class="tl-period">24 mois</div>
+                <div class="tl-name">Format ancré dans l'écosystème FranceInfo</div>
+                <div class="tl-stats">Construction progressive d'un rendez-vous éditorial durable. Pas une course aux records — une audience fidèle.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Objectifs chiffrés -->
+        <div class="rv d3">
+          <p style="font-size:0.68rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--grey);margin-bottom:1.5rem;">Objectifs indicatifs — vues / épisode</p>
+          <div class="obj-grid">
+            <div class="obj-card">
+              <div class="obj-period">3 mois</div>
+              <div class="obj-views">40 – 80 k</div>
+              <div class="obj-inter">2 000 – 5 000 interactions</div>
+            </div>
+            <div class="obj-card">
+              <div class="obj-period">6 mois</div>
+              <div class="obj-views">80 – 150 k</div>
+              <div class="obj-inter">5 000 – 10 000 interactions</div>
+            </div>
+            <div class="obj-card">
+              <div class="obj-period">12 mois</div>
+              <div class="obj-views">150 – 250 k</div>
+              <div class="obj-inter">10 000 – 20 000 interactions</div>
+            </div>
+            <div class="obj-card" style="border-color:rgba(255,209,0,0.3);background:var(--yellow-lo);">
+              <div class="obj-period">24 mois</div>
+              <div class="obj-views">250 – 400 k+</div>
+              <div class="obj-inter">20 000 – 35 000 interactions</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ============================================
+       COMPETITIVE — ROBIN DE BFM
+  ============================================ -->
+  <section id="competitive">
+    <div class="container">
+      <div class="eyebrow rv">Étude concurrentielle</div>
+      <h2 class="t-section rv d1">Pas Robin de BFM.<br>Mais inspiré par sa preuve.</h2>
+      <p class="body-text rv d2" style="max-width:580px;margin-top:1.25rem;">
+        Le succès de "Robin de BFM" démontre l'existence d'une forte appétence du public pour les formats d'information incarnés, natifs plateformes. Mais notre ambition est différente.
+      </p>
+
+      <div class="comp-grid rv d3">
+        <div class="comp-card theirs">
+          <div class="comp-label">Robin de BFM</div>
+          <div class="comp-point"><span class="ico">—</span> Histoires humaines positives, locales, émotionnelles</div>
+          <div class="comp-point"><span class="ico">—</span> Ton très éloigné du hard news</div>
+          <div class="comp-point"><span class="ico">—</span> Priorité à l'émotion et au récit positif du quotidien</div>
+          <div class="comp-point"><span class="ico">—</span> Actus froides principalement</div>
+          <div class="comp-point"><span class="ico">—</span> Crée de l'engagement par le récit humain</div>
+        </div>
+        <div class="comp-card ours">
+          <div class="comp-label">Léna de FranceInfo</div>
+          <div class="comp-point"><span class="ico">→</span> Raconter la société française, pas seulement la faire ressentir</div>
+          <div class="comp-point"><span class="ico">→</span> Traitement de l'information chaude et des grands débats</div>
+          <div class="comp-point"><span class="ico">→</span> Récits incarnés au service de la compréhension</div>
+          <div class="comp-point"><span class="ico">→</span> Exigences éditoriales du service public</div>
+          <div class="comp-point"><span class="ico">→</span> Faire comprendre, pas seulement émouvoir</div>
+        </div>
+      </div>
+
+      <div class="robin-stat rv d4">
+        <p style="font-size:0.68rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--grey);margin-bottom:1.5rem;">Robin de BFM — performances 2025 (extraits)</p>
+        <div class="robin-stat-inner">
+          <div class="rstat">
+            <div class="rstat-val">130+</div>
+            <div class="rstat-label">épisodes publiés</div>
+          </div>
+          <div class="rstat">
+            <div class="rstat-val">3,9 M</div>
+            <div class="rstat-label">vues · épisode record (mars 2025)</div>
+          </div>
+          <div class="rstat">
+            <div class="rstat-val">2,5 M</div>
+            <div class="rstat-label">vues · restaurant à prix libre (sept.)</div>
+          </div>
+          <div class="rstat">
+            <div class="rstat-val">1 seule</div>
+            <div class="rstat-label">playlist officielle sur TikTok BFMTV</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ============================================
+       MEANS
+  ============================================ -->
+  <section id="means">
+    <div class="container">
+      <div class="eyebrow rv">Moyens nécessaires</div>
+      <h2 class="t-section rv d1">Production légère.<br>Impact maximal.</h2>
+      <p class="body-text rv d2" style="max-width:520px;margin-top:1.25rem;">
+        Le format repose volontairement sur une logique de production "facile" — des ressources déjà disponibles au sein du groupe.
+      </p>
+
+      <div class="means-grid rv d3">
+        <div>
+          <div class="means-group-label">Ressources déjà disponibles</div>
+          <div class="means-item"><span class="means-ico">📱</span> iPhone</div>
+          <div class="means-item"><span class="means-ico">🎬</span> Kit Mojo</div>
+          <div class="means-item"><span class="means-ico">💻</span> Ordinateur + banc de montage</div>
+          <div class="means-item"><span class="means-ico">🎨</span> Licence Adobe</div>
+          <div class="means-item"><span class="means-ico">🧑‍💼</span> Un journaliste</div>
+        </div>
+        <div>
+          <div class="means-group-label">Ressources supplémentaires requises</div>
+          <div class="means-item extra"><span class="means-ico">🚆</span> Frais de déplacements</div>
+          <div class="means-item extra"><span class="means-ico">🏨</span> Frais de logement</div>
+          <p style="margin-top:1.5rem;font-size:0.85rem;color:var(--white-60);line-height:1.7;">
+            Les modalités précises de rattachement éditorial pourraient être définies par la direction dans le cadre de la phase pilote.
+          </p>
+          <blockquote style="margin-top:1.5rem;padding:1.25rem 1.5rem;border-left:2px solid var(--yellow);background:var(--yellow-lo);">
+            <p style="font-size:0.85rem;color:var(--white-60);font-style:italic;line-height:1.65;">
+              "Le format est conçu pour être agile : un journaliste, un téléphone, et le terrain."
+            </p>
+          </blockquote>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ============================================
+       FOOTER — QR CODE
+  ============================================ -->
+  <section id="footer-section">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-text rv">
+          <h2>
+            Scannez pour<br>
+            <span>accéder au projet</span>
+          </h2>
+          <p style="margin-top:1rem;">
+            Ce dossier est accessible en ligne pendant <strong style="color:var(--white)">6 mois</strong>. Partagez le QR code lors de vos présentations.
+          </p>
+          <p style="margin-top:0.75rem;font-size:0.78rem;color:var(--grey);">
+            Pour mettre à jour l'URL, éditez la variable <code style="background:var(--black-3);padding:2px 6px;font-size:0.75rem;">PAGE_URL</code> en haut du fichier index.html.
+          </p>
+        </div>
+        <div class="footer-divider-v rv d1"></div>
+        <div class="footer-qr rv d2">
+          <div class="qr-label">Accès direct</div>
+          <div id="qr-box"></div>
+          <div class="qr-url" id="qr-url-display"></div>
+        </div>
+      </div>
+
+      <div class="footer-bar rv">
+        <div class="footer-brand">
+          <div class="footer-dot"></div>
+          <span>Léna de FranceInfo</span>
+          <span style="color:var(--yellow)">:</span>
+        </div>
+        <span class="footer-copy">Projet éditorial natif réseaux sociaux · France Télévisions · 2026</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       SCRIPTS
+  ============================================ -->
+  <script>
+    /* ———————————————————————————————————————
+       ⬇ CONFIGURATION — Mettez votre URL GitHub Pages ici
+    ——————————————————————————————————————— */
+    const PAGE_URL = "https://votre-username.github.io/lena-franceinfo/";
+    /* ——————————————————————————————————————— */
+
+    // QR Code
+    document.getElementById("qr-url-display").textContent = PAGE_URL;
+    new QRCode(document.getElementById("qr-box"), {
+      text: PAGE_URL,
+      width: 160,
+      height: 160,
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+
+    // Scroll reveal via IntersectionObserver
+    const revealEls = document.querySelectorAll(".rv");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add("in");
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    revealEls.forEach(el => observer.observe(el));
+
+    // Verb hover on journalist section
+    const verbs = document.querySelectorAll(".verb");
+    verbs.forEach((v, i) => {
+      v.addEventListener("mouseenter", () => {
+        verbs.forEach(w => { if (!w.classList.contains("yellow-lit")) w.classList.remove("lit"); });
+        if (!v.classList.contains("yellow-lit")) v.classList.add("lit");
+      });
+    });
+
+    // Parallax on hero
+    window.addEventListener("scroll", () => {
+      const scrollY = window.scrollY;
+      const heroEl = document.getElementById("hero");
+      if (heroEl && scrollY < window.innerHeight) {
+        const orbit = document.querySelector(".orbit");
+        const orbit2 = document.querySelector(".orbit-2");
+        if (orbit) orbit.style.transform = `rotate(${scrollY * 0.02}deg) translateY(${scrollY * 0.15}px)`;
+        if (orbit2) orbit2.style.transform = `rotate(${-scrollY * 0.03}deg) translateY(${scrollY * 0.1}px)`;
+      }
+    }, { passive: true });
+  </script>
+</body>
+</html>
